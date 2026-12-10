@@ -1,5 +1,5 @@
 %Alunos: Eulício Batista Neto e Gabriel Iossef Vilar
-
+%Curso: Sistemas de Informação
 % ORGANIZADOR AUTOMÁTICO DE ESCALAS SEMANAIS
 
 % Os fatos funcionario/1, nome_funcionario/2, preferencia/2
@@ -140,7 +140,7 @@ imprimir_turnos_do_dia(Dia, [trabalho(F, Dia, T)|Restantes], Saida) :-
     format('  ~w - ~s (~w)~n', [T, Nome, Faixa]),
     imprimir_turnos_do_dia(Dia, Restantes, Saida).
 
-imprimir_turnos_do_dia(Dia, Lista, Lista).
+imprimir_turnos_do_dia(_Dia, Lista, Lista).
 
 horario(manha, '06:00-12:00').
 horario(tarde, '12:00-18:00').

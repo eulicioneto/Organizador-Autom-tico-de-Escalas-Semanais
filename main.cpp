@@ -136,6 +136,7 @@ void cadastrarFuncionarios(vector<Funcionario>& funcionarios) {
 }
 
 // O C++ transforma os dados digitados em fatos que o Prolog consegue consultar.
+
 bool gerarArquivoDeFatos(const vector<Funcionario>& funcionarios) {
     ofstream arquivo("dados_funcionarios.pl");
 
@@ -146,21 +147,34 @@ bool gerarArquivoDeFatos(const vector<Funcionario>& funcionarios) {
 
     arquivo << "% Arquivo gerado automaticamente pelo programa C++.\n";
 
+    // Primeiro: grava todos os funcionarios.
+    for (size_t i = 0; i < funcionarios.size(); i++) {
+        arquivo << "funcionario(funcionario" << i + 1 << ").\n";
+    }
+
+    // Segundo: grava todos os nomes.
     for (size_t i = 0; i < funcionarios.size(); i++) {
         const Funcionario& f = funcionarios[i];
-        string id = "funcionario" + to_string(i + 1);
 
-        arquivo << "funcionario(" << id << ").\n";
-        arquivo << "nome_funcionario(" << id << ", \""
+        arquivo << "nome_funcionario(funcionario" << i + 1 << ", \""
                 << escaparStringProlog(f.nome) << "\").\n";
+    }
 
-        arquivo << "preferencia(" << id << ", "
+    // Terceiro: grava todas as preferencias.
+    for (size_t i = 0; i < funcionarios.size(); i++) {
+        const Funcionario& f = funcionarios[i];
+
+        arquivo << "preferencia(funcionario" << i + 1 << ", "
                 << TURNOS[f.turnoPreferido] << ").\n";
+    }
 
-        // Cada combinacao de dia e turno disponivel vira um fato.
+    // Quarto: grava todas as disponibilidades.
+    for (size_t i = 0; i < funcionarios.size(); i++) {
+        const Funcionario& f = funcionarios[i];
+
         for (int dia : f.diasDisponiveis) {
             for (int turno : f.turnosDisponiveis) {
-                arquivo << "disponivel(" << id << ", "
+                arquivo << "disponivel(funcionario" << i + 1 << ", "
                         << DIAS[dia] << ", "
                         << TURNOS[turno] << ").\n";
             }
@@ -170,6 +184,7 @@ bool gerarArquivoDeFatos(const vector<Funcionario>& funcionarios) {
     arquivo.close();
     return true;
 }
+
 
 bool executarProlog() {
     // Carrega a base de conhecimento com os fatos gerados pelo C++.
