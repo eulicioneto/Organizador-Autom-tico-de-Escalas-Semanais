@@ -18,7 +18,7 @@ int main(int argc, char **argv)
 
         // 1. Inicializa o SWI-Prolog. Os argumentos do usuário NÃO são repassados
         // (o Prolog poderia interpretar "--teste-erro" como opção dele);
-        // "--quiet" só remove o banner de boas-vindas.
+        // "--quiet" só remove o banner de "boas-vindas"
         char *pl_argv[] = {argv[0], (char *)"--quiet", nullptr};
         PlEngine e(2, pl_argv);
 
@@ -78,7 +78,7 @@ int main(int argc, char **argv)
             PL_close_query(q);
         }
 
-        // Nome do aluno informado na execução
+        // Nome do aluno informado no comando de execução
         std::string aluno = argv[1];
 
         // 4. Regra 1: pode_cursar(Aluno, Disc)
