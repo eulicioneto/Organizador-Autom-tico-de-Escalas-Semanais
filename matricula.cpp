@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <string>
 #include <SWI-cpp2.h>
@@ -14,43 +13,54 @@ int main(int argc, char **argv) {
 
     try {
 
-        // 1. Inicializa o ambiente SWI-Prolog
-        PlEngine e(argv[0]);
+        // 1. Inicializa o SWI-Prolog (sem banner e sem repassar os argumentos do usuario)
+        char *pl_argv[] = { argv[0], (char *)"--quiet", nullptr };
+        PlEngine e(2, pl_argv);
 
-        // 2. Carrega a base de conhecimento Prolog
+        // 2. Carrega a base de conhecimento
         if (!PlCall("consult", PlTermv(PlTerm_atom("matricula.pl")))) {
             std::cerr << "Erro: nao foi possivel carregar matricula.pl\n";
             return 1;
         }
 
-        std::cout << "Arquivo matricula.pl carregado!\n";
-
-        // 3. Teste opcional para demonstrar captura de excecoes
-        // 3. Teste opcional de captura de excecoes
         // 3. Teste opcional de captura de excecoes
         if (argc >= 3 && std::string(argv[2]) == "--teste-erro") {
 
-        std::cout << "\nExecutando teste de excecao...\n";
+            std::cout << "\nExecutando teste de excecao...\n";
 
-        try {
-        PlCall("throw(error(teste_de_erro, _))");
+            predicate_t pred = PL_predicate("teste_erro", 0, "user");
+            qid_t q = PL_open_query(nullptr,
+                                    PL_Q_CATCH_EXCEPTION | PL_Q_NODEBUG,
+                                    pred, 0);
 
-        std::cout << "A excecao nao foi lancada.\n";
+            int ok = PL_next_solution(q);
+
+            if (!ok) {
+                term_t ex = PL_exception(q);
+
+                if (ex) {
+                    char *msg = nullptr;
+                    if (PL_get_chars(ex, &msg, CVT_WRITE | BUF_MALLOC)) {
+                        std::cout << "[Excecao capturada com sucesso]: "
+                                  << msg << "\n";
+                        PL_free(msg);
+                    } else {
+                        std::cout << "[Excecao capturada com sucesso]\n";
+                    }
+                } else {
+                    std::cout << "O predicado apenas falhou (sem excecao).\n";
+                }
+            } else {
+                std::cout << "A excecao nao foi lancada.\n";
+            }
+
+            PL_close_query(q);
         }
-        catch (const PlException &ex) {
-        std::cout << "[Excecao capturada com sucesso]: "
-                  << ex.as_string() << "\n";
-        }
-}
 
-        // Recebe o nome do aluno informado na execucao
+        // Nome do aluno informado na execucao
         std::string aluno = argv[1];
 
-        // 4. Consulta a Regra 1: pode_cursar(Aluno, Disc)
-
-        // Cria dois argumentos:
-        // Posicao 0: nome do aluno
-        // Posicao 1: variavel livre para receber a disciplina
+        // 4. Regra 1: pode_cursar(Aluno, Disc)
         PlTermv args_cursar(2);
 
         if (!args_cursar[0].unify_atom(aluno)) {
@@ -60,18 +70,12 @@ int main(int argc, char **argv) {
 
         PlQuery q_cursar("pode_cursar", args_cursar);
 
-        std::cout << "\nDisciplinas liberadas para "
-                  << aluno << ":\n";
+        std::cout << "\nDisciplinas liberadas para " << aluno << ":\n";
 
         bool encontrou = false;
 
-        // Backtracking: percorre todas as solucoes encontradas
         while (q_cursar.next_solution()) {
-
-            std::string disc = args_cursar[1].as_string();
-
-            std::cout << "  - " << disc << "\n";
-
+            std::cout << "  - " << args_cursar[1].as_string() << "\n";
             encontrou = true;
         }
 
@@ -79,10 +83,7 @@ int main(int argc, char **argv) {
             std::cout << "  (nenhuma disciplina encontrada)\n";
         }
 
-        // 5. Consulta a Regra 2: depende_de(Disc, Req)
-
-        // Posicao 0: disciplina consultada
-        // Posicao 1: variavel livre para receber os pre-requisitos
+        // 5. Regra 2: depende_de(Disc, Req)
         PlTermv args_dep(2);
 
         if (!args_dep[0].unify_atom("aed2")) {
@@ -95,18 +96,13 @@ int main(int argc, char **argv) {
         std::cout << "\nCadeia de pre-requisitos de aed2:\n";
 
         while (q_dep.next_solution()) {
-
-            std::cout << "  - "
-                      << args_dep[1].as_string() << "\n";
+            std::cout << "  - " << args_dep[1].as_string() << "\n";
         }
 
     }
     catch (const PlExceptionBase &ex) {
-
-        // Captura excecoes propagadas pelo SWI-Prolog
         std::cerr << "\n[Erro Prolog capturado em C++]: "
                   << ex.what() << "\n";
-
         return 1;
     }
 

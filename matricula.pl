@@ -1,4 +1,3 @@
-
 % --- FATOS: Grade curricular e historico dos alunos ---
 
 pre_requisito(algoritmos, aed1).
@@ -27,3 +26,9 @@ depende_de(Disc, Req) :-
 depende_de(Disc, Req) :-
     pre_requisito(Intermediaria, Disc),
     depende_de(Intermediaria, Req).
+
+
+% --- TESTE DE EXCECAO (usado por --teste-erro) ---
+
+teste_erro :-
+    throw(error(teste_de_erro, _)).
